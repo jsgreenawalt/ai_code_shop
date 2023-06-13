@@ -1,0 +1,217 @@
+Given the following Technical Design Document:
+
+Technical Design Document
+=========================
+
+I. Overview
+-----------
+The system consists of multiple agents that collaborate to develop software based on requirements. The agents follow a hierarchical structure, work asynchronously, and communicate through a rich and nuanced feedback system. The work-products are versioned using Git, allowing for easy tracking and management of changes.
+
+II. Hierarchical Agent Structure
+--------------------------------
+1. Parent Agent
+   - Manages a group of child agents
+   - Delegates tasks to child agents
+   - Monitors progress and collects feedback
+   - Ensures proper communication between agents
+
+2. Child Agent
+   - Handles specific tasks assigned by the parent agent
+   - Communicates with other child agents for collaboration
+   - Provides feedback to the parent agent
+   - Registers for notifications on changes that might affect their tasks
+
+III. Agent Collaboration Mechanism
+----------------------------------
+1. Collaboration Channels
+   - Agents can communicate through dedicated channels to collaborate on tasks that require collective knowledge or expertise.
+
+2. Shared Workspaces
+   - Agents can access shared workspaces where they can work together on a common problem, view each other's progress, and provide feedback.
+
+3. Change Notification System
+   - Agents can register for notifications on changes that might affect them.
+   - Notifications will include Inputs, Outputs, Interfaces, Constraints, and important notes on interoperability.
+
+IV. Asynchronous Processing and Task Queues
+------------------------------------------
+1. Asynchronous Processing
+   - Agents work asynchronously to handle tasks more efficiently.
+
+2. Task Queues
+   - Tasks are assigned to agents through a queue system.
+   - Agents can pick up tasks from the queue when they are available.
+
+V. Versioning and Rollback using Git
+------------------------------------
+1. Git Repository
+   - The work-products and their associated TDDs are stored in a Git repository.
+   - Git provides versioning and tracking of changes.
+
+2. Branching and Merging
+   - Agents can create branches for their tasks and merge them back into the main branch upon completion.
+
+3. Rollback and Recovery
+   - Git allows for easy rollback to previous versions in case of issues or unforeseen problems.
+
+VI. Splitting and Merging Work-Product
+--------------------------------------
+1. Class and Module Level
+   - Work-products are split and merged at the class and module level to fit within the context window size limitations of the LLM.
+
+2. Exchange of Information
+   - When splitting and merging, agents exchange Inputs, Outputs, Interfaces, Constraints, and important notes on interoperability.
+
+3. Context Window Limitation
+   - The prompt and response together cannot exceed the limit of the context window. If that happens, work-product becomes corrupted.
+
+4. Feedback and Guidance
+   - The feedback system will guide the agents to split and merge the work-product, ensuring that the final product remains within the context window limitations.
+
+VII. System Components
+----------------------
+1. Agent Manager
+   - Handles agent creation, assignment, and management.
+   - Ensures proper collaboration and communication between agents.
+
+2. Task Manager
+   - Manages the task queues and assignment of tasks to agents.
+
+3. Feedback Manager
+   - Collects and processes feedback from agents.
+   - Provides guidance to agents based on the collected feedback.
+
+4. Version Control Manager
+   - Manages the Git repository, branching, merging, and rollback operations.
+
+VIII. Example Workflow
+----------------------
+1. Parent agent receives a requirements document.
+2. Parent agent creates child agents and assigns tasks based on the requirements.
+3. Child agents work on their tasks, collaborating with other child agents when necessary.
+4. Parent agent monitors progress, collects feedback, and provides guidance.
+5. Child agents submit their work-products to the Git repository, creating branches and merging them as needed.
+6. Parent agent reviews the final product, ensuring that it meets the requirements and context window limitations.
+
+IX. Future Improvements
+-----------------------
+1. Implement a more sophisticated feedback system that adapts to the agents' performance and adjusts guidance accordingly.
+2. Improve the collaboration channels to support real-time communication between agents.
+3. Enhance the notification system to allow for more granular control over the types of changes agents are notified about.
+
+X. Agent Communication and Collaboration
+----------------------------------------
+1. Communication Channels
+   - Agents use communication channels to exchange information, request help, and provide feedback to each other.
+
+2. Collaboration Techniques
+   - Agents can request help from other agents to solve complex problems or review their work.
+   - Agents can provide feedback on other agents' work, helping to improve the overall quality of the final product.
+
+3. Task Interdependencies
+   - When a task has interdependencies with other tasks, the agents involved in those tasks collaborate to ensure proper coordination and execution.
+
+XI. Agent Notification System
+------------------------------
+1. Agent Registration
+   - Agents register for notifications on specific areas of interest or changes that may affect their tasks.
+
+2. Change Notifications
+   - When changes are proposed that may affect registered agents, the system notifies them, allowing them to review and weigh the pros and cons of the proposed changes.
+
+3. Consensus Building
+   - Agents debate alternatives in a way that conserves token count and message count, working towards a consensus on the best course of action.
+
+4. Change Implementation
+   - Once a consensus is reached, the change request is sent back to the agent responsible for the TDD. The TDD is updated, and affected agents are notified of tasks that need to be done to implement and test the changed areas.
+
+XII. Dynamic System Adaptation
+-------------------------------
+1. Weighing Pros and Cons
+   - The system should dynamically weigh pros and cons at each stage of the pipeline, considering the current state of the project and the feedback from agents.
+
+2. Adjusting Agent Behavior
+   - Agents can adjust their behavior based on feedback from other agents, improving their performance and the overall quality of the final product.
+
+3. Adapting to Changes
+   - The system can adapt to changes in the project requirements, adjusting the tasks and responsibilities of the agents as needed.
+
+XIII. Configuration with YAML Files
+-----------------------------------
+1. Agent Configuration
+   - Agents, their prompts, pre-prompts, coding styles, and their inputs/outputs can be instantiated dynamically from data in a YAML file.
+
+2. Example YAML File
+```yaml
+agents:
+  - type: AgentRole
+    name: Developer
+    style: camelCase
+    prompts:
+      - initialImplementationPrompt
+      - reviewCodeForErrorsPrompt
+      - suggestImprovementsPrompt
+    inputs:
+      - requirementsDoc
+      - technicalDesignDocument
+      - code
+    outputs:
+      - codeReview
+      - improvementSuggestions
+  - type: AgentRole
+    name: Reviewer
+    style: camelCase
+    prompts:
+      - reviewCodeForLogicalConsistencyBugsPrompt
+      - reviewCodeForAdherenceToRequirementsPrompt
+      - mergeSuggestionsPrompt
+    inputs:
+      - code
+      - requirementsDoc
+    outputs:
+      - consistencyReview
+      - adherenceReview
+      - combinedFeedback
+
+Instantiating Agents
+  The system can read the YAML file and instantiate the appropriate agents, assigning them their specific roles, styles, prompts, and inputs/outputs.
+
+XIV. Git Integration
+--------------------
+
+    Version Control
+        All work-product should be tracked using Git, providing a history of changes and allowing for easy collaboration between agents.
+
+    Committing Changes
+        Agents should commit their changes to a shared Git repository, allowing for easy tracking and review of the work done by each agent.
+
+    Branching and Merging
+        Agents can work on separate branches, allowing for parallel development and review. When changes are approved, they can be merged into the main branch.
+
+    Conflict Resolution
+        In cases where multiple agents make conflicting changes, Git can help to resolve conflicts and ensure the final product is consistent.
+
+=========================
+
+The work will be split up into several modules which are to be implemented separately.
+
+The modules should be as follows:
+Module 1: Agent Management and Task Assignment (AgentAndTaskManager)
+Module 2: Feedback Management and Dynamic System Adaptation (FeedbackAndAdaptationSystem)
+Module 3: Version Control and Git Integration (GitManager)
+Module 4: Agent Communication, Collaboration, and Notification System (CommunicationSystem)
+Module 5: Configuration with YAML Files and Git Integration (ConfigAndGitUtils)
+Module 6: Workflow (WorkflowManager)
+
+Please implement each module as a detalied skeleton -- include all classes,
+methods, constants, return values, import statements, etc.  Leave comments
+describing in detail the code that should be implemented in each method. Use
+descriptive class names -- if you create a class to wrap the module's
+functionality, don't name it ModuleX, use a more descriptive name (and for the
+module itself). Think deeply about how each method will actually work, what
+information it needs in terms of arguments, and what it will return, and
+document that in the comments. Use abstract base classes to define the
+interfaces, and the python schema library from pypi to define data schemas for
+all arguments.
+
+Please write your output inside a series of code blocks, as close to 75 lines in length as possible without exceeding 75 lines in length.  Pause and wait for me to say "next chunk" before continuing in a new 75 line code block.

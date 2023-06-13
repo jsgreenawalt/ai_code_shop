@@ -1,0 +1,220 @@
+- job: Software Developer/Engineer
+  description: Design, code, test, and maintain software applications.
+  input_artifacts:
+    - Requirements Document
+    - Technical Design Document
+    - Architectural Design Document
+  output_artifacts:
+    - Source Code
+    - Test Cases
+    - Documentation
+    - Deployment Scripts
+  goals:
+    - goal: Analyze requirements and create detailed technical designs
+      prerequisites:
+        - Requirements Document
+        - Architectural Design Document
+      tasks:
+        - task: Create technical design documents
+          output_artifact: Technical Design Document
+          prompt: "Requirements Document:\n\n{prerequisites['Requirements Document']}\n\nArchitectural Design Document:\n\n{prerequisites['Architectural Design Document']}\n\n----\n\nGiven the above requirements and architectural design, create a detailed technical design document, including flowcharts, data models, and interface specifications."
+    - goal: Write clean, efficient, and maintainable code
+      prerequisites:
+        - Technical Design Document
+      tasks:
+        - task: Write modular, reusable, and well-structured code
+          output_artifact: Source Code
+          prompt: "Technical Design Document:\n\n{prerequisites['Technical Design Document']}\n\n----\n\nBased on the given technical design document, write clean, efficient, and maintainable code for the software application."
+    - goal: Develop and execute unit tests
+      prerequisites:
+        - Source Code
+      tasks:
+        - task: Write unit tests for each module or component
+          output_artifact: Test Cases
+          prompt: "Source Code:\n\n{prerequisites['Source Code']}\n\n----\n\nGiven the provided source code, write unit tests to ensure the proper functionality of each module or component."
+        - task: Execute unit tests and analyze results
+          output_artifact: Test Results
+          prompt: "Test Cases:\n\n{tasks[0]['output_artifact']}\n\nSource Code:\n\n{prerequisites['Source Code']}\n\n----\n\nExecute the provided unit tests against the source code and analyze the results to identify any errors or issues."
+    - goal: Collaborate with team members on code reviews and best practices
+      prerequisites:
+        - Source Code
+      tasks:
+        - task: Incorporate feedback from code reviews
+          output_artifact: Revised Source Code
+          prompt: "Source Code:\n\n{prerequisites['Source Code']}\n\n----\n\nIncorporate feedback from code reviews to improve the quality of the provided source code."
+    - goal: Debug and troubleshoot issues
+      prerequisites:
+        - Source Code
+        - Test Cases
+      tasks:
+        - task: Debug issues using appropriate tools and techniques
+          output_artifact: Debugged Source Code
+          prompt: "Source Code:\n\n{prerequisites['Source Code']}\n\nTest Cases:\n\n{prerequisites['Test Cases']}\n\n----\n\nUsing appropriate tools and techniques, debug the issues in the provided source code and test cases."
+    - goal: Optimize software performance
+      prerequisites:
+        - Source Code
+        - Test Cases
+      tasks:
+        - task: Optimize code for better performance
+          output_artifact: Optimized Source Code
+          prompt: "Source Code:\n\n{prerequisites['Source Code']}\n\n----\n\nIdentify performance bottlenecks in the provided source code and optimize it for better performance."
+    - goal: Create and maintain technical documentation
+      prerequisites:
+        - Source Code
+        - Technical Design Document
+      tasks:
+        - task: Document code, components, and APIs
+          output_artifact: Documentation
+          prompt: "Source Code:\n\n{prerequisites['Source Code']}\n\nTechnical Design Document:\n\n{prerequisites['Technical Design Document']}\n\n----\n\nCreate comprehensive documentation for the provided source code, components, and APIs, adhering to best practices and using appropriate tools and techniques."
+    - goal: Develop deployment scripts and processes
+      prerequisites:
+        - Source Code
+        - Deployment Requirements
+      tasks:
+        - task: Create deployment scripts for different environments
+          output_artifact: Deployment Scripts
+          prompt: "Source Code:\n\n{prerequisites['Source Code']}\n\nDeployment Requirements:\n\n{prerequisites['Deployment Requirements']}\n\n----\n\nCreate deployment scripts for different environments (e.g., development, testing, production) using the provided source code and deployment requirements."
+        - task: Monitor and troubleshoot deployment issues
+          output_artifact: Deployment Monitoring Results
+          prompt: "Deployment Scripts:\n\n{tasks[0]['output_artifact']}\n\nSource Code:\n\n{prerequisites['Source Code']}\n\nDeployment Requirements:\n\n{prerequisites['Deployment Requirements']}\n\n----\n\nMonitor the deployments using the provided deployment scripts, source code, and deployment requirements, and troubleshoot any issues that arise."
+
+- job: Software Project Manager
+  description: Manage software development projects from start to finish, working with teams of developers, designers, and other professionals.
+  input_artifacts:
+    - Project Proposal
+    - Stakeholder Requirements
+    - Budget and Resource Constraints
+  output_artifacts:
+    - Project Plan
+    - Progress Reports
+    - Risk Register
+    - Project Retrospective
+  goals:
+    - goal: Develop and maintain project plans, including scope, schedule, and resources
+      prerequisites:
+        - Project Proposal
+        - Stakeholder Requirements
+        - Budget and Resource Constraints
+      tasks:
+        - task: Create a project plan
+          output_artifact: Project Plan
+          prompt: "Project Proposal:\n\n{prerequisites['Project Proposal']}\n\nStakeholder Requirements:\n\n{prerequisites['Stakeholder Requirements']}\n\nBudget and Resource Constraints:\n\n{prerequisites['Budget and Resource Constraints']}\n\n----\n\nCreate a comprehensive project plan that includes scope, schedule, and resources, considering the provided project proposal, stakeholder requirements, and budget and resource constraints."
+    - goal: Coordinate and manage project resources, including people and equipment
+      prerequisites:
+        - Project Plan
+      tasks:
+        - task: Allocate resources to tasks and activities
+          output_artifact: Resource Allocation Plan
+          prompt: "Project Plan:\n\n{prerequisites['Project Plan']}\n\n----\n\nCreate a resource allocation plan by assigning appropriate resources, including people and equipment, to tasks and activities based on the provided project plan."
+    - goal: Monitor project progress, identify risks, and take corrective actions as needed
+      prerequisites:
+        - Project Plan
+      tasks:
+        - task: Track project progress and identify risks
+          output_artifact: Progress Reports and Risk Register
+          prompt: "Project Plan:\n\n{prerequisites['Project Plan']}\n\n----\n\nMonitor the progress of the project based on the provided project plan, identify any risks, and create progress reports and a risk register."
+        - task: Take corrective actions as needed
+          output_artifact: Updated Project Plan
+          prompt: "Project Plan:\n\n{prerequisites['Project Plan']}\n\nProgress Reports and Risk Register:\n\n{tasks[0]['output_artifact']}\n\n----\n\nBased on the provided progress reports and risk register, identify any necessary corrective actions and update the project plan accordingly."
+    - goal: Communicate project status and issues to stakeholders and team members
+      prerequisites:
+        - Project Plan
+        - Progress Reports
+        - Risk Register
+      tasks:
+        - task: Create project status reports
+          output_artifact: Project Status Reports
+          prompt: "Project Plan:\n\n{prerequisites['Project Plan']}\n\nProgress Reports:\n\n{prerequisites['Progress Reports']}\n\nRisk Register:\n\n{prerequisites['Risk Register']}\n\n----\n\nCreate project status reports for stakeholders and team members, summarizing the current status of the project, any issues, and actions taken, based on the provided project plan, progress reports, and risk register."
+    - goal: Conduct project retrospectives and gather lessons learned
+      prerequisites:
+        - Project Plan
+        - Progress Reports
+        - Risk Register
+      tasks:
+        - task: Conduct a project retrospective
+          output_artifact: Project Retrospective
+          prompt: "Project Plan:\n\n{prerequisites['Project Plan']}\n\nProgress Reports:\n\n{prerequisites['Progress Reports']}\n\nRisk Register:\n\n{prerequisites['Risk Register']}\n\n----\n\nConduct a project retrospective to analyze the successes and challenges of the project, and gather lessons learned, based on the provided project plan, progress reports, and risk register."
+
+- job: Software Architect
+  description: Design the overall structure of software systems and ensure that they are scalable, maintainable, and efficient.
+  input_artifacts:
+    - Requirements Document
+    - System Constraints
+    - Existing System Architecture (if applicable)
+  output_artifacts:
+    - Architectural Design Document
+    - System Diagrams
+    - Technology Evaluations
+    - Architectural Decisions
+  goals:
+    - goal: Analyze requirements and constraints to define system architecture
+      prerequisites:
+        - Requirements Document
+        - System Constraints
+      tasks:
+        - task: Define system architecture based on requirements and constraints
+          output_artifact: System Architecture
+          prompt: "Requirements Document:\n\n{prerequisites['Requirements Document']}\n\nSystem Constraints:\n\n{prerequisites['System Constraints']}\n\n----\n\nDefine a system architecture based on the provided requirements and constraints."
+    - goal: Evaluate and select appropriate technologies, tools, and frameworks
+      prerequisites:
+        - System Architecture
+      tasks:
+        - task: Perform technology evaluations
+          output_artifact: Technology Evaluations
+          prompt: "System Architecture:\n\n{prerequisites['System Architecture']}\n\n----\n\nPerform evaluations of different technologies, tools, and frameworks that are suitable for the defined system architecture."
+        - task: Select the best-fit technologies, tools, and frameworks
+          output_artifact: Architectural Decisions
+          prompt: "Technology Evaluations:\n\n{tasks[0]['output_artifact']}\n\n----\n\nBased on the technology evaluations, select the best-fit technologies, tools, and frameworks for the defined system architecture."
+    - goal: Develop architectural patterns, guidelines, and best practices
+      prerequisites:
+        - System Architecture
+      tasks:
+        - task: Create architectural patterns and guidelines
+          output_artifact: Architectural Patterns
+          prompt: "System Architecture:\n\n{prerequisites['System Architecture']}\n\n----\n\nCreate architectural patterns and guidelines that support the defined system architecture and promote maintainability, scalability, and efficiency."
+        - task: Establish best practices for software development
+          output_artifact: Architectural Best Practices
+          prompt: "System Architecture:\n\n{prerequisites['System Architecture']}\n\n----\n\nEstablish best practices for software development that align with the defined system architecture and promote maintainability, scalability, and efficiency."
+    - goal: Collaborate with developers to ensure adherence to architectural principles and decisions
+      prerequisites:
+        - System Architecture
+        - Architectural Patterns
+        - Architectural Best Practices
+      tasks:
+        - task: Review technical designs and code changes
+          output_artifact: Reviewed Technical Designs
+          prompt: "System Architecture:\n\n{prerequisites['System Architecture']}\n\nArchitectural Patterns:\n\n{prerequisites['Architectural Patterns']}\n\nArchitectural Best Practices:\n\n{prerequisites['Architectural Best Practices']}\n\n----\n\nReview the technical designs and code changes of developers, ensuring they adhere to the defined system architecture, architectural patterns, and best practices."
+    - goal: Identify and address architectural bottlenecks or technical debt
+      prerequisites:
+        - System Architecture
+        - Architectural Patterns
+        - Architectural Best Practices
+      tasks:
+        - task: Identify architectural bottlenecks and technical debt
+          output_artifact: BottlenecksAndTechnicalDebt
+          prompt: "System Architecture:\n\n{prerequisites['System Architecture']}\n\nArchitectural Patterns:\n\n{prerequisites['Architectural Patterns']}\n\nArchitectural Best Practices:\n\n{prerequisites['Architectural Best Practices']}\n\n----\n\nIdentify any architectural bottlenecks or areas of technical debt within the software system."
+        - task: Propose solutions to address bottlenecks and technical debt
+          output_artifact: SolutionsForBottlenecksAndTechnicalDebt
+          prompt: "Bottlenecks and Technical Debt:\n\n{tasks[0]['output_artifact']}\n\n----\n\nPropose solutions to address the identified architectural bottlenecks and areas of technical debt."
+    - goal: Ensure system scalability, maintainability, and security
+      prerequisites:
+        - System Architecture
+        - Architectural Patterns
+        - Architectural Best Practices
+      tasks:
+        - task: Assess system scalability, maintainability, and security
+          output_artifact: SystemAssessment
+          prompt: "System Architecture:\n\n{prerequisites['System Architecture']}\n\nArchitectural Patterns:\n\n{prerequisites['Architectural Patterns']}\n\nArchitectural Best Practices:\n\n{prerequisites['Architectural Best Practices']}\n\n----\n\nAssess the software system's scalability, maintainability, and security, ensuring they align with the defined architectural principles."
+        - task: Address any scalability, maintainability, or security issues
+          output_artifact: UpdatedSystemArchitecture
+          prompt: "System Assessment:\n\n{tasks[0]['output_artifact']}\n\n----\n\nAddress any identified issues related to system scalability, maintainability, or security and update the system architecture as needed."
+    - goal: Communicate architectural decisions and updates to stakeholders
+      prerequisites:
+        - System Architecture
+        - Architectural Decisions
+      tasks:
+        - task: Prepare architectural decision documentation
+          output_artifact: ArchitecturalDecisionDocumentation
+          prompt: "System Architecture:\n\n{prerequisites['System Architecture']}\n\nArchitectural Decisions:\n\n{prerequisites['Architectural Decisions']}\n\n----\n\nPrepare documentation of the architectural decisions made for the software system."
+        - task: Communicate architectural decisions and updates to stakeholders
+          prompt: "Architectural Decision Documentation:\n\n{tasks[0]['output_artifact']}\n\n----\n\nCommunicate the architectural decisions and updates to stakeholders, ensuring they understand the rationale and implications of the decisions."

@@ -1,0 +1,171 @@
+Title: Context-aware Multi-Agent Collaborative Software Development System - Technical Design Document (Extended)
+
+1. Introduction
+
+This extended technical design document provides a more detailed description of the architecture and components needed to implement the context-aware multi-agent collaborative software development system, with a richer feedback mechanism and a more complete approach to splitting and merging work-products.
+
+2. System Architecture
+
+2.1. Agents
+
+The system will be designed using an agent-based approach, where each agent represents a specific software development role.
+
+- BaseAgent (Abstract Class)
+  - TechnicalDesignerAgent (Class)
+  - CoderAgent (Class)
+  - CodeReviewerAgent (Class)
+  - GitManagerAgent (Class)
+  - ChangeManagerAgent (Class)
+
+2.2. Data Structures
+
+- WorkProduct (Class)
+  - Code (Class)
+  - Documentation (Class)
+  - DesignDocument (Class)
+
+- SplitWorkProduct (Class)
+  - Overview
+  - Inputs
+  - Outputs
+  - Interfaces
+  - Constraints
+  - AreaOfInterest
+
+2.3. Feedback
+
+- Feedback (Class)
+  - ErrorReview (Class)
+  - ConsistencyReview (Class)
+  - AdherenceReview (Class)
+  - ImprovementSuggestions (Class)
+  - Consensus (Class)
+
+2.4. Communication and Consensus
+
+- CommunicationChannel (Class)
+  - sendMessage (Method)
+  - registerForNotifications (Method)
+  - receiveMessage (Method)
+  - reachConsensus (Method)
+
+2.5. Utilities
+
+- GitUtility (Class)
+  - commit (Method)
+  - push (Method)
+  - pull (Method)
+
+3. Abstract Interfaces
+
+3.1. BaseAgent
+
+- processWorkProduct (Method)
+  - Input: WorkProduct
+  - Output: WorkProduct
+
+3.2. TechnicalDesignerAgent
+
+- createTechnicalDesignDocument (Method)
+  - Input: RequirementsDocument
+  - Output: TechnicalDesignDocument
+
+3.3. CoderAgent
+
+- implementCode (Method)
+  - Input: TechnicalDesignDocument
+  - Output: Code
+
+- splitCode (Method)
+  - Input: Code
+  - Output: List[SplitWorkProduct]
+
+- mergeCode (Method)
+  - Input: List[SplitWorkProduct]
+  - Output: Code
+
+3.4. CodeReviewerAgent
+
+- reviewCodeForErrors (Method)
+  - Input: Code
+  - Output: ErrorReview
+
+- reviewCodeForLogicalConsistencyBugs (Method)
+  - Input: Code
+  - Output: ConsistencyReview
+
+- reviewCodeForAdherenceToRequirements (Method)
+  - Input: Code, RequirementsDocument
+  - Output: AdherenceReview
+
+- suggestImprovements (Method)
+  - Input: Code
+  - Output: ImprovementSuggestions
+
+3.5. GitManagerAgent
+
+- handleGitOperations (Method)
+  - Input: Code, GitOperation (Enum: COMMIT, PUSH, PULL)
+  - Output: GitActionResult
+
+3.6. ChangeManagerAgent
+
+- proposeChange (Method)
+  - Input: WorkProduct, ChangeProposal
+  - Output: ChangeProposalResult
+
+- handleNotifications (Method)
+  - Input: Notification
+  - Output: NotificationActionResult
+
+4. Workflow and Interaction
+
+  4.1. A RequirementsDocument is provided to the TechnicalDesignerAgent.
+  4.2. The TechnicalDesignerAgent creates a TechnicalDesignDocument based on the RequirementsDocument.
+  4.3. The CoderAgent generates code based on the TechnicalDesignDocument.
+  4.4. If the generated code is too large, the CoderAgent splits the code into SplitWorkProducts.
+  4.5. CodeReviewerAgent reviews the code and provides feedback.
+  4.6. If there is feedback, the CoderAgent implements the feedback and updates the code.
+  4.7. If consensus is reached, the ChangeManagerAgent updates the TechnicalDesignDocument and notifies other agents of the changes.
+  4.8. The GitManagerAgent commits and pushes the changes to the repository.
+  4.9. The process repeats until the final code is produced.
+
+5. Splitting and Merging Mechanism
+
+When splitting a code or non-code work-product, the CoderAgent will create SplitWorkProducts for each class or module. Each SplitWorkProduct will contain an overview in plain English, inputs, outputs, interfaces, constraints, and important notes on interoperability. Agents can then register to be notified of changes that might affect them.
+
+6. SplitWorkProduct
+
+The SplitWorkProduct is a data structure that represents a split part of a work-product. It contains the following information:
+
+- Overview: A plain English description of the work-product.
+- Inputs: A list of inputs required for the work-product.
+- Outputs: A list of outputs produced by the work-product.
+- Interfaces: A list of interfaces that the work-product should implement.
+- Constraints: A list of constraints that the work-product must satisfy.
+- ImportantNotes: A list of important notes on interoperability and other essential aspects.
+
+7. Agent Notifications and Change Management
+
+When a change proposal is created, the ChangeManagerAgent will notify all registered agents affected by the change. The notified agents will then weigh the pros and cons of the proposed change and provide their feedback. Once a consensus is reached, the change request will be sent back to the agent who implements the TDD. The TDD will be updated, and affected agents will be notified of tasks that need to be done to implement and test the changed areas of interest.
+
+8. Example YAML Configuration
+
+```yaml
+agents:
+  - type: TechnicalDesignerAgent
+    identity: "You are a talented developer who likes to impress with your coding skill, attention to detail, and the completeness of your work."
+    style: "You always write complete code blocks. You write your explanations in the code comments, and you only output in the form of code blocks."
+  - type: CoderAgent
+    identity: "You are a highly skilled coder who can implement complex systems from a TDD."
+    style: "You write clean, efficient, and well-organized code. You always follow best practices and prioritize readability."
+  - type: CodeReviewerAgent
+    identity: "You have a keen eye for spotting errors and inconsistencies in code."
+    style: "You provide thorough reviews and constructive feedback to help improve the code quality."
+  - type: GitManagerAgent
+    identity: "You are an expert in handling git operations and ensuring that all work-products are tracked and version-controlled."
+    style: "You carefully handle git operations and make sure that each change is properly committed and pushed to the repository."
+  - type: ChangeManagerAgent
+    identity: "You are skilled at managing changes in a software project and ensuring that all agents are aware of and can adapt to the changes."
+    style: "You efficiently manage change proposals and notifications, facilitating consensus and coordinating updates among agents."
+

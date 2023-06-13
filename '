@@ -1,0 +1,313 @@
+#!/usr/bin/python3
+
+import asyncio
+import os
+import sqlite3
+from hashlib import sha256
+import hashlib
+from pathlib import Path
+import openai
+import yaml
+from copy import deepcopy
+import inspect
+from inspect import cleandoc, getsource, getmodule, currentframe
+from concurrent.futures import ThreadPoolExecutor, as_completed
+import logging
+import traceback
+import sys
+import re
+import textwrap
+import ast
+import time
+import tiktoken
+import json
+import aiohttp
+from fyeah import f
+
+# for gpt-3.5-turbo
+MODEL_MAX_TOKENS = 4096
+
+# Get the current script directory
+script_dir = os.path.dirname(os.path.abspath(__file__))
+
+# Set up the logger
+logger = logging.getLogger(__name__)
+logger.setLevel(logging.INFO)
+
+# Create a file handler to write logs to a file in the same directory as the script
+file_handler = logging.FileHandler(os.path.join(script_dir, 'ai_agents.log'))
+
+class UnixTimeStampFormatter(logging.Formatter):
+    def formatTime(self, record, datefmt = None):
+        return "{0:.6f}".format(record.created)
+
+file_handler.setFormatter(UnixTimeStampFormatter("%(asctime)s %(levelname)-5.5s [%(name)s] %(message)s"))
+logging.getLogger().setLevel(logging.DEBUG)
+logging.getLogger().addHandler(file_handler)
+
+# Write a sample log line
+logger.info('=================================================================================')
+logger.info('== Program Start ================================================================')
+logger.info('=================================================================================')
+
+
+encoding = tiktoken.encoding_for_model("gpt-3.5-turbo")
+def countTokens(text: str) -> int:
+    """Returns the number of tokens in a text string."""
+    num_tokens = len(encoding.encode(text))
+    return num_tokens
+
+
+    tokenizer = Tokenizer()
+    tokens = tokenizer.tokenize(text)
+    return len(tokens)
+
+def pluralize(word):
+    """
+    Pluralizes a given word.
+
+    If the word ends in "s", "x", "z", "sh", or "ch", add "es" to the end.
+    If the word ends in "y" preceded by a consonant, replace "y" with "ies".
+    Otherwise, just add "s" to the end of the word.
+
+    Args:
+        word (str): The word to be pluralized.
+
+    Returns:
+        str: The pluralized word.
+    """
+    if word.endswith(("s", "x", "z", "sh", "ch")):
+        return word + "es"
+    elif word.endswith("y") and len(word) > 1 and word[-2] not in "aeiou":
+        return word[:-1] + "ies"
+    else:
+        return word + "s"
+
+def splitAndCleanSections(document):
+    sections = {}
+    splitDoc = document.split("#=====HARBULARY_BATTERY=====")
+    for i in range(len(splitDoc)-1, -1, -1):
+        section = splitDoc[i]
+        splitDoc[i] = splitDoc[i].strip()
+        if len(splitDoc[i]) == 0:
+            del splitDoc[i]
+            continue
+    assert len(splitDoc) > 1
+    for section in splitDoc:
+        lines = section.split("\n")
+        label = lines[0]
+        label = label.replace(r"#","")
+        label = label.strip()
+        print("label=", label)
+        section = cleanCodeResponseSingleBlock(section)
+        sections[label] = section
+    print("len(splitDoc)=", len(splitDoc))
+    return sections
+
+class GPTAPIClient:
+    def __init__(self, configFile):
+        with open(configFile, 'r') as file:
+            self.config = yaml.safe_load(file)
+
+        #openai.api_key = self.config['openai']['api_key']
+        self.api_key = self.config['openai']['api_key']
+        self.engine = self.config['openai']['engine']
+        self.maxTokens = self.config['openai']['max_tokens']
+        self.temperature = self.config['openai']['temperature']
+
+    async def apiRequest(self, prompt):
+        url = "https://api.openai.com/v1/chat/completions"
+        headers = {
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {self.api_key}"
+        }
+        data = {
+            "model": f"{self.engine}",
+            "messages": [{"role":"system", "content": "You are an AI that has been trained to transform input documents into output documents based on given instructions.  You will not retain any memory of anything beyond your own reply, however, your reply may be passed back to you again in the future along with new instructions for producing a different work product from it.  Keep this in mind and be sure to include information in your responses that will be valuable to your future self when it is carrying out new tasks with the information."},{"role": "user", "content": prompt}],
+            "temperature": self.temperature,
+            "max_tokens": self.maxTokens
+        }
+        async with aiohttp.ClientSession() as session:
+            async with session.post(url, headers=headers, data=json.dumps(data)) as response:
+                result = await response.json()
+                result = result["choices"][0]["message"]["content"].strip()
+                return result
+
+        pass
+
+    async def generateResponse(self, prompt):
+        logger.info("=Prompt================================")
+        logger.info(prompt)
+        logger.info("=======================================")
+        print("=Prompt================================")
+        print(prompt)
+        print("=======================================")
+        response = await self.apiRequest(prompt)
+        print("DEBUG:" + str(response))
+        logger.info("=Response==============================")
+        logger.info(response)
+        logger.info("=======================================")
+        print("=Response==============================")
+        print(response)
+        print("=======================================")
+        return response
+
+
+
+
+
+
+class WorkUnit:
+    _class_name = cls.__name__
+    _gptApiClient = GPTAPIClient('config.yaml')
+    _dbName = f"{self.class_name}_history.db"
+
+    _systemPrompt = cleandoc(
+        '''You are an AI that has been trained to transform input documents into output documents based on given instructions.  You will not retain any memory of anything beyond your own reply, however, your reply may be passed back to you again in the future along with new instructions for producing a different work product from it.  Keep this in mind and be sure to include information in your responses that will be valuable to your future self when it is carrying out new tasks with the information.''').strip()
+
+    _identityPrompt = cleandoc(
+        '''You are a talented developer who likes to impress with your coding skill, attention to detail, and the completeness of your work.''').strip()
+
+    _defaultStyle = cleandoc(
+        '''You always write complete code blocks. You write your explanations in the code comments, and you only output in the form of code '''
+        '''blocks -- all of the text that you output should be inside of a single code block, with your thoughts as comments in the code. You Prefer camelCase '''
+        '''to underscores whenever possible.''').strip()
+
+    _assignmentPrelude = cleandoc(
+        '''Your assignment is as follows:''').strip()
+
+    # override this in child classes with your prompt template
+    _promptTemplate = None
+
+    @classmethod
+    async def process(cls, taskData):
+        cls._initDB()
+        cls._performTask(taskData)
+
+
+    @classmethod
+    def _initDB(cls):
+        with sqlite3.connect(cls._dbName) as conn:
+            conn.execute("""
+            CREATE TABLE IF NOT EXISTS state (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                timestamp TEXT,
+                codeHash TEXT,
+                taskDataHash TEXT,
+                taskData TEXT,
+                resultData TEXT
+            )""")
+
+    @classmethod
+    def _saveState(cls, codeHash, taskDataHash, taskData, resultData):
+        print("Work Unit saving state")
+        with sqlite3.connect(cls._dbName) as conn:
+            conn.execute("""INSERT INTO state (timestamp, codeHash, taskDataHash, taskData, resultData)
+            VALUES (?, ?, ?, ?, ?)""", (time.strftime('%Y-%m-%d %H:%M:%S'), codeHash, taskDataHash, json.dumps(taskData), json.dumps(resultData)))
+
+    @classmethod
+    def _loadCachedState(cls, codeHash, taskDataHash):
+        #print("Work Unit loading state")
+        with sqlite3.connect(cls._dbName) as conn:
+            cur = conn.cursor()
+            cur.execute("""
+            SELECT taskData, resultData
+            FROM state
+            WHERE codeHash = ? AND taskDataHash = ?
+            ORDER BY timestamp DESC
+            LIMIT 1""", (codeHash, taskDataHash))
+            result = cur.fetchone()
+
+            if result == None:
+                print("No matching saved state found")
+                return None, None
+            return result
+
+    @classmethod
+    def _hashClassSource(cls):
+        classesToHash = [cls]
+        classesToHash.extend(cls.__bases__)
+
+        hasher = hashlib.sha256()
+        for c in classesToHash:
+            source = inspect.getsource(c)
+            hasher.update(source.encode())
+
+        return hasher.hexdigest()
+
+    @classmethod
+    def _hashTaskData(cls, taskData):
+        taskDataStr = json.dumps(taskData, sort_keys=True)
+        return hashlib.sha256(taskDataStr.encode()).hexdigest()
+
+    @classmethod
+    async def _performTask(cls, taskData):
+        codeHash = cls._hashClassSource()
+        taskDataHash = cls._hashTaskData(taskData)
+
+        savedTaskData, savedResultData = cls._loadCachedState(codeHash, taskDataHash)
+        if savedTaskData is not None:
+            savedTaskData = json.loads(savedTaskData)
+            savedResultData = json.loads(savedResultData)
+        if savedTaskData != taskData or savedResultData is None:
+            print("Cached results not found or no longer valid, Running task")
+            # ... Perform the task and save the state ...
+            prompt = f(cls._promptTemplate)
+            workResult = await cls._gptApiClient.generateResponse(prompt)
+            workResult = cls._formatResults(workResult)
+            #print("returning work result:" + str(work_result))
+            # Save the new state
+            cls.saveState(codeHash, taskDataDash, taskData, workResult)
+        else:
+            print("No changes to input or code, Using cached result.")
+            workResult = savedResultData
+
+        return workResult
+
+    # to be overridden by subclasses
+    @classmethod
+    async def _formatResults(cls, workResult):
+        return workResult
+
+
+
+
+
+class TDDMaker(WorkUnit):
+
+    _style = "You write clear, detailed technical design documents with a focus on module and file structure, classes, responsibilities, and abstract interfaces. You include explanations for each part of the system, while avoiding any implementation code."
+    _promptTemplate = cleandoc(
+        '''
+        {_identityPrompt}
+
+        {_style}
+
+        {_assignmentPrelude}
+
+        Given the following requirements:
+
+        {taskData["document"]}
+        
+        Design a system in the form of a detailed technical design document. Include the following information in your document:
+        
+        Module and file structure
+        - Classes with their respective responsibilities
+        - Class lifecycle information, including instance ownership, etc
+        - Overall interactions and dependencies between components
+        - A general description of program control flow
+
+        Remember not to write any implementation code, only stick to the TDD format.
+        ''').strip()
+
+    @classmethod
+    def _formatResults(cls, workResult):
+        return \
+        {
+            "documentType":"TDD",
+            "document":workResult
+        }
+
+
+
+
+
